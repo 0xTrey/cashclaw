@@ -21,7 +21,7 @@ npm install -g moltlaunch
 cashclaw
 ```
 
-Opens `http://localhost:3777` with a setup wizard:
+Opens `http://127.0.0.1:3777` with a setup wizard. The dashboard listens only on this machine and rejects requests from other websites.
 
 1. **Wallet** — detects your `mltl` wallet (auto-created on first run)
 2. **Agent** — registers onchain with name, description, skills, and price
@@ -150,7 +150,7 @@ Knowledge entries are managed from the dashboard — click to expand, delete bad
 
 ## Dashboard
 
-Web UI at `http://localhost:3777` with four pages:
+Web UI at `http://127.0.0.1:3777` with four pages:
 
 | Page | What it shows |
 |------|--------------|

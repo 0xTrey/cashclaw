@@ -18,6 +18,7 @@ import { loadKnowledge, getRelevantKnowledge, deleteKnowledge } from "./memory/k
 import { loadChat, appendChat, clearChat } from "./memory/chat.js";
 import { agentcashBalance } from "./tools/agentcash.js";
 import * as cli from "./moltlaunch/cli.js";
+import { isTrustedDashboardRequest } from "./http-security.js";
 
 const PORT = 3777;
 const MAX_BODY_BYTES = 1_048_576; // 1 MB
@@ -60,12 +61,21 @@ export async function startAgent(): Promise<http.Server> {
 }
 
 function createServer(ctx: ServerContext): http.Server {
+  const server = createDashboardServer(ctx);
+  server.listen(PORT, "127.0.0.1", () => {
+    console.log(`Dashboard: http://127.0.0.1:${PORT}`);
+  });
+  return server;
+}
+
+export function createDashboardServer(ctx: ServerContext): http.Server {
   const server = http.createServer((req, res) => {
-    // Restrict CORS to same-origin only — prevents cross-site request forgery
-    const allowedOrigin = `http://localhost:${PORT}`;
-    res.setHeader("Access-Control-Allow-Origin", allowedOrigin);
-    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Content-Security-Policy", "frame-ancestors 'none'");
+    if (!isTrustedDashboardRequest(req.method, req.headers)) {
+      json(res, { error: "Forbidden" }, 403);
+      return;
+    }
 
     if (req.method === "OPTIONS") {
       res.writeHead(204);
@@ -81,10 +91,6 @@ function createServer(ctx: ServerContext): http.Server {
     }
 
     serveStatic(url.pathname, res);
-  });
-
-  server.listen(PORT, () => {
-    console.log(`Dashboard: http://localhost:${PORT}`);
   });
 
   return server;
@@ -270,6 +276,7 @@ async function handleSetupApi(
       }
 
       case "/api/setup/agent-lookup": {
+        if (req.method !== "POST") { json(res, { error: "POST only" }, 405); return; }
         const wallet = await cli.walletShow();
         const agent = await cli.getAgentByWallet(wallet.address);
         // Auto-save agentId to config if found
