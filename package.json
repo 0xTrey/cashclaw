@@ -18,8 +18,8 @@
   },
   "dependencies": {
     "minisearch": "^7.2.0",
-    "viem": "^2.23.0",
-    "ws": "^8.19.0"
+    "viem": "2.58.8",
+    "ws": "8.23.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",
