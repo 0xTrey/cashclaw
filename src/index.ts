@@ -6,7 +6,7 @@ async function main() {
   const server = await startAgent();
 
   // Open browser
-  const url = "http://localhost:3777";
+  const url = "http://127.0.0.1:3777";
   const { execFile: execFileCb } = await import("node:child_process");
   const opener = process.platform === "darwin"
     ? "open"

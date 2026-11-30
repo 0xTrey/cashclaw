@@ -182,7 +182,7 @@ export const api = {
   getWallet: () => get<WalletInfo>("/api/setup/wallet"),
   importWallet: (privateKey: string) =>
     post<WalletInfo>("/api/setup/wallet/import", { privateKey }),
-  lookupAgent: () => get<{ agent: AgentInfo | null }>("/api/setup/agent-lookup"),
+  lookupAgent: () => post<{ agent: AgentInfo | null }>("/api/setup/agent-lookup"),
   registerAgent: (opts: {
     name: string;
     description: string;
